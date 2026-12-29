@@ -2,9 +2,9 @@
 
 A six-day workout tracker for the phone. One page, no build step, no account, works offline.
 
-- Tap **Set done** to log a set. It fills in the weight and reps and starts the rest timer.
+- Tap **Set done** to log a set. You see one lift at a time, then a full-screen rest countdown.
 - Tap the camera button to count reps by tracking a joint. Video stays on the phone.
-- See muscles worked, calories, runs, body weight, sleep, steps and best sets.
+- See muscles worked, calories, runs, body weight and best sets.
 
 ## Put it on an iPhone
 
@@ -14,9 +14,9 @@ A six-day workout tracker for the phone. One page, no build step, no account, wo
 
 The log is stored on the phone only. Use History, Backup to save a copy.
 
-## Steps and sleep from Apple Health
+## How the strain check works
 
-A web page can't read Health, but an iPhone Shortcut can. Have it read the numbers, then open the site with `#steps=8421&sleep=7.2` at the end. iOS opens that link in Safari, so it only reaches the log kept in Safari.
+The camera times the lifting half of every rep. Slowing down is a sign you are getting close to failure. Under 12% with every rep hit adds 5 lb to the next set. Over 45%, or missing the rep range, takes 5 lb off. Anything between leaves the weight alone. It is an estimate, it can't see form or pain.
 
 ## Files
 
