@@ -204,7 +204,7 @@ async function flush(){if(!db||busy)return;busy=true;let ok=true;
 const sess=()=>Object.entries(all()).filter(([,d])=>d.k==='s').map(([id,d])=>({...d,id})).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t0||0)-(b.t0||0));
 const doneS=()=>sess().filter(s=>s.done);
 const wts=()=>Object.values(all()).filter(d=>d.k==='w').sort((a,b)=>a.date<b.date?-1:1);
-const lb=()=>+(wts().at(-1)?.lb)||180;
+const lb=()=>+(wts().at(-1)?.lb)||185;
 const nset=s=>(s.ex||[]).reduce((a,e)=>a+e.sets.filter(x=>x.d).length,0);
 const kcal=s=>s.hk!=null?Math.round(s.hk):s.kc!=null&&s.done?s.kc:Math.round(3.5*lb()/2.205*(s.min??nset(s)*3)/60+0.7*lb()*(s.run?.mi||0));
 const lastOf=(id,not)=>{for(const s of doneS().reverse()){if(s.id===not)continue;const e=s.ex.find(e=>e.id===id&&e.sets.some(x=>x.d));if(e)return{e,s}}};
@@ -224,7 +224,7 @@ function hint(id){const p=lastOf(id,cid),t=L[id];if(!p){const q=guess(id);return
  const miss=xs.filter(x=>+x.r<t[4]).length>=2,end0=+xs.at(-1).w||0;if(miss&&w&&t[7]!=='s')return{xs,w:Math.max(5,Math.min(end0<w?end0:1e9,Math.round(w*.95/5)*5)),h:'Lighter than last time so you can hit your reps.'};
  return{xs,w:w?(top?w+5:w):null,h:top?(t[7]==='s'?'You held them all last time. Go 10 seconds longer.':w?'You hit every rep last time. Go up 5 lb.':'You hit every rep last time. Add a rep or some weight.'):''}}
 const tgt=(id,j)=>{const t=L[id],p=hint(id),v=p.xs?.[j]??p.xs?.at(-1);if(t[7]==='s')return Math.min(t[5],v?.r||t[5]);if(!v||(p.h&&p.w))return t[4];return Math.min(t[5],(+v.r||t[4])+1)};
-const cfg=()=>({len:1,snd:true,auto:true,...all().cfg}),setCfg=o=>put('cfg',{...cfg(),...o,k:'c'});
+const cfg=()=>({len:1,snd:true,auto:true,max:{b:245,s:305},...all().cfg}),setCfg=o=>put('cfg',{...cfg(),...o,k:'c'});
 const rs=id=>+(cfg().rest?.[id])||Math.round(L[id][6]*cfg().len/5)*5;
 // which joint the camera watches for each lift: elbow, knee, hip or shoulder
 const JO={};for(const[k,v]of Object.entries({e:'bench incdb dbsp dips pull tbar pdown srow preach cgb bcurl rope ham c21 push ohp face dbrow skull ccurl',k:'squat bss lcurl lpress lext smith goblet dblc',h:'rdl dead hip bext crunch legr kbs',s:'lat rdf fly'}))for(const q of v.split(' '))JO[q]=v&&k;
@@ -455,7 +455,7 @@ $('ses').onclick=e=>{const id=e.target.dataset.del;if(!id)return;const d=all()[i
 $('pm').onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()-1,1);his()};$('nm').onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()+1,1);his()};
 $('wf').onsubmit=e=>{e.preventDefault();const v=num($('wt').value);if(!v||v<70||v>600){toast('Enter your weight in pounds');return}put('w-'+iso(),{k:'w',date:iso(),lb:v});$('wt').value='';his();toast('Weight saved')};
 function wchart(){const a=wts().slice(-40),s=$('wc'),w=s.clientWidth;s.style.display=a.length>1?'block':'none';
- $('wn').textContent=a.length?`${fmt(a.at(-1).date)}, ${a.at(-1).lb} lb`+(a.length>1?`. ${Math.abs(+(a.at(-1).lb-a[0].lb).toFixed(1))} lb ${a.at(-1).lb<a[0].lb?'down':'up'} since ${fmt(a[0].date).toLowerCase().replace(/^[a-z]/,c=>/^\d|^(today|yesterday)$/i.test(fmt(a[0].date))?c:c.toUpperCase())}.`:''):'Calories use 180 lb until you log a weight.';
+ $('wn').textContent=a.length?`${fmt(a.at(-1).date)}, ${a.at(-1).lb} lb`+(a.length>1?`. ${Math.abs(+(a.at(-1).lb-a[0].lb).toFixed(1))} lb ${a.at(-1).lb<a[0].lb?'down':'up'} since ${fmt(a[0].date).toLowerCase().replace(/^[a-z]/,c=>/^\d|^(today|yesterday)$/i.test(fmt(a[0].date))?c:c.toUpperCase())}.`:''):'Calories use 185 lb until you log a weight.';
  if(a.length<2||!w)return;const v=a.map(x=>+x.lb),lo=Math.min(...v)-1,hi=Math.max(...v)+1,t0=+pd(a[0].date),t1=+pd(a.at(-1).date)||1,X=d=>8+(pd(d)-t0)/(t1-t0||1)*(w-60),Y=q=>118-(q-lo)/(hi-lo)*100;
  s.innerHTML=`<polyline fill="none" stroke="var(--act)" stroke-width="3" points="${a.map(x=>X(x.date)+','+Y(+x.lb)).join(' ')}"/><circle cx="${X(a.at(-1).date)}" cy="${Y(v.at(-1))}" r="5" fill="var(--act)"/><text x="${X(a.at(-1).date)+10}" y="${Y(v.at(-1))+5}" fill="var(--ink)" font-weight="700" font-size="15">${v.at(-1)}</text>`}
 const ro=new ResizeObserver(()=>view==='his'&&wchart());ro.observe($('wc').parentNode);
@@ -476,6 +476,7 @@ function show(v){view=v;$('v-set').hidden=v!=='set';for(const k of['work','mus',
 for(const k of['work','mus','his','hea'])$('n-'+k).onclick=()=>{show(k);scrollTo(0,0)};
 const start=()=>{const c=sess().filter(s=>!s.done&&Date.now()-(s.t0||0)<432e5).at(-1);open(c?c.n:pick2()[0]);show('work')};
 let shown=iso();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shown!==iso()){shown=iso();if(stage==='home')start()}});
+if(!LS.get('iron-m1',0)){if(all().cfg?.max?.s===345)setCfg({max:{b:cfg().max.b,s:305}});LS.set('iron-m1',1)}
 start();
 // Everything is stored on this device. 'iron-pend' holds the whole log, one entry per session or weight.
 navigator.storage?.persist?.();
