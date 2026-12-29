@@ -18,6 +18,12 @@ The log is stored on the phone only. Use History, Backup to save a copy.
 
 The camera times the lifting half of every rep. Slowing down is a sign you are getting close to failure. Under 12% with every rep hit adds 5 lb to the next set. Over 45%, or missing the rep range, takes 5 lb off. Anything between leaves the weight alone. It is an estimate, it can't see form or pain.
 
+## What the camera does
+
+Everything runs on the phone. MediaPipe tracks the body and counts reps. PP-OCRv3 (Apache 2.0, via RapidOCR) with ONNX Runtime Web (MIT) reads plate and dumbbell numbers. Plates can hide each other, so the app picks the likeliest total and asks. Form tips are simple angle checks. They can't see a rounded back or pain.
+
+When you change `index.html`, bump the `v` meta tag so open copies update themselves.
+
 ## Files
 
 - `index.html`: the whole app. Exercises are in `L`, the workouts in `SLOT`, starting weights in `SHARE`.
@@ -25,10 +31,6 @@ The camera times the lifting half of every rep. Slowing down is a sign you are g
 - `sw.js`: offline support.
 
 `body/` holds pictures rendered from [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) (CC BY-SA 4.0), which is based on BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 Japan). Changes: head removed, some muscles enlarged, recoloured, cut into one layer per muscle. The pictures are shared under CC BY-SA 4.0.
-
-## Apple Health
-
-A web page can't read Health. Claude reads it in a chat and sends one line per day, like `2026-12-28 steps 3407 sleep 7.2`. The Paste button on the Health tab saves them. The numbers stay on the phone.
 
 Icons are from [Lucide](https://lucide.dev) (ISC license).
 
