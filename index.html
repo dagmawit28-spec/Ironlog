@@ -63,9 +63,9 @@ input,select{width:100%;height:48px;border:0;border-radius:12px;background:var(-
 .hb{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:16px}.hb div{flex:1;text-align:center;font-size:13px;color:var(--mut)}.hb i{display:block;border-radius:8px;background:#ffffff24;margin-bottom:8px;min-height:4px}.hb .now i{background:var(--red)}.hv{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
 #hset ol{margin:8px 0 16px;padding-left:24px}#hset li{padding:4px 0}
 </style>
-<section class="wrap page" id="v-hea" hidden><div class="top" style="margin-bottom:24px"><h2>Health</h2><button id="hsync"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg> <span id="hsl">Sync</span></button></div>
-<div id="hdat" hidden><div class="card block"><small>Steps, <span id="hsd"></span></small><div class="hv" id="hst"></div><div class="hb" id="hsb"></div></div><div class="card block"><small>Sleep, <span id="hzd"></span></small><div class="hv" id="hzt"></div><div class="hb" id="hzb"></div></div></div>
-<div id="hset" class="card"><h3>Connect Apple Health</h3><p class="mut" style="margin-top:8px">Set this up once. After that it's two taps.</p><ol><li>Open Shortcuts, tap +, name it <b>Iron health</b></li><li>Add <b>Find Health Samples</b>. Type: Steps. Start Date: is today</li><li>Add it again. Type: Sleep. Start Date: is in the last 1 day</li><li>Add <b>Text</b>: type steps, insert the first samples' <b>Value</b>, type sleep, insert the second samples' <b>Duration</b></li><li>Add <b>Copy to Clipboard</b>, then come back and tap Sync</li></ol><button class="pri go" id="hopen">Open Shortcuts</button></div></section>
+<section class="wrap page" id="v-hea" hidden><div class="top" style="margin-bottom:24px"><h2>Health</h2><button id="hsync"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg> <span>Paste</span></button></div>
+<div id="hdat" hidden><div class="card block"><small>Steps, <span id="hsd"></span></small><div class="hv" id="hst"></div><div class="hb" id="hsb"></div></div><div class="card block" id="hzc"><small>Sleep, <span id="hzd"></span></small><div class="hv" id="hzt"></div><div class="hb" id="hzb"></div></div></div>
+<div id="hset" class="card"><h3>Get your steps in</h3><ol style="margin-bottom:0"><li>Ask Claude for your <b>iron log health</b></li><li>Tap copy on what it sends</li><li>Come back and tap <b>Paste</b></li></ol></div></section>
 <section class="wrap page" id="v-set" hidden><div class="row" style="align-items:center;margin-bottom:24px"><button class="sq" id="sback" aria-label="Back to history" style="flex:none"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><h2>Settings</h2></div>
 <div class="block"><h3>Rest</h3><div class="card g"><label class="set" for="o-len">Length<select id="o-len"><option value="0.75">Shorter</option><option value="1">Normal</option><option value="1.25">Longer</option></select></label><label class="set" for="o-snd">Sound<input type="checkbox" id="o-snd"></label></div></div>
 <div class="block"><h3>Weights</h3><div class="card g"><label class="set" for="o-auto">Adjust my weight<input type="checkbox" id="o-auto"></label></div></div>
@@ -404,19 +404,12 @@ function wchart(){const a=wts().slice(-40),s=$('wc'),w=s.clientWidth;s.style.dis
  if(a.length<2||!w)return;const v=a.map(x=>+x.lb),lo=Math.min(...v)-1,hi=Math.max(...v)+1,t0=+pd(a[0].date),t1=+pd(a.at(-1).date)||1,X=d=>8+(pd(d)-t0)/(t1-t0||1)*(w-60),Y=q=>118-(q-lo)/(hi-lo)*100;
  s.innerHTML=`<polyline fill="none" stroke="var(--act)" stroke-width="3" points="${a.map(x=>X(x.date)+','+Y(+x.lb)).join(' ')}"/><circle cx="${X(a.at(-1).date)}" cy="${Y(v.at(-1))}" r="5" fill="var(--act)"/><text x="${X(a.at(-1).date)+10}" y="${Y(v.at(-1))+5}" fill="var(--ink)" font-weight="700" font-size="15">${v.at(-1)}</text>`}
 const ro=new ResizeObserver(()=>view==='his'&&wchart());ro.observe($('wc').parentNode);
-// ---- health: an iPhone Shortcut copies "steps ... sleep ..." and Sync reads it from the clipboard
-function readHealth(t){const m=/steps?([\s\S]*?)sleep([\s\S]*)/i.exec(t||'')||[0,(/steps?([\s\S]*)/i.exec(t||'')||[])[1]||'',''];if(!m[1]&&!m[2])return null;
- const st=(m[1].replace(/(\d),(?=\d{3})/g,'$1').match(/\d+(\.\d+)?/g)||[]).reduce((a,x)=>a+ +x,0);
- let h=0,left=m[2].replace(/(\d+):(\d\d)(?::(\d\d))?/g,(_,a,b,c)=>{h+=+a+b/60+(c||0)/3600;return''}).replace(/(\d+(?:\.\d+)?)\s*h[a-z]*/gi,(_,a)=>{h+=+a;return''}).replace(/(\d+(?:\.\d+)?)\s*m[a-z]*/gi,(_,a)=>{h+=a/60;return''}).replace(/(\d+(?:\.\d+)?)\s*s(ec[a-z]*)?\b/gi,(_,a)=>{h+=a/3600;return''});
- let n=(left.replace(/(\d),(?=\d{3})/g,'$1').match(/\d+(\.\d+)?/g)||[]).reduce((a,x)=>a+ +x,0);h+=n>1440?n/3600:n>24?n/60:n;
- return{steps:st?Math.round(st):null,sleep:h>0&&h<=24?Math.round(h*10)/10:null}}
-let wait=false;const hlab=()=>$('hsl').textContent=wait?'Finish':'Sync';
-$('hopen').onclick=()=>location.href='shortcuts://create-shortcut';
-$('hsync').onclick=async()=>{if(!wait){wait=true;hlab();location.href='shortcuts://run-shortcut?name=Iron%20health';return}
- wait=false;hlab();let t='';try{t=await navigator.clipboard.readText()}catch{return toast('Tap Paste when iPhone asks')}
- const q=readHealth(t);if(!q||(q.steps==null&&q.sleep==null))return toast("The shortcut didn't copy any numbers");
- const id='h-'+iso(),o=all()[id]||{};put(id,{k:'h',date:iso(),steps:q.steps??o.steps??null,sleep:q.sleep??o.sleep??null});hea();toast('Health synced')};
-function hea(){const a=Object.values(all()).filter(d=>d.k==='h').sort((x,y)=>x.date<y.date?-1:1);$('hdat').hidden=!a.length;$('hset').hidden=!!a.length;hlab();if(!a.length)return;
+// ---- health: Claude reads Apple Health in chat and sends lines like "2026-12-28 steps 3407 sleep 7.2". Paste saves them.
+function readHealth(t){return(t||'').split('\n').map(l=>{const d=/\b(20\d\d-\d\d-\d\d)\b/.exec(l)?.[1],g=k=>{const m=new RegExp(k+'\\s*([\\d.,]+)','i').exec(l);return m?num(m[1].replace(/,/g,'')):null},st=g('steps'),sl=g('sleep');return d&&(st!=null||sl!=null)?{date:d,steps:st!=null&&st<2e5?Math.round(st):null,sleep:sl!=null&&sl<=24?sl:null}:null}).filter(Boolean)}
+$('hsync').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{return toast('Tap Paste when your iPhone asks')}
+ const q=readHealth(t);if(!q.length)return toast('Copy your numbers from Claude first');
+ for(const x of q){const id='h-'+x.date,o=all()[id]||{};put(id,{k:'h',date:x.date,steps:x.steps??o.steps??null,sleep:x.sleep??o.sleep??null})}hea();toast(q.length+(q.length===1?' day':' days')+' saved')};
+function hea(){const a=Object.values(all()).filter(d=>d.k==='h').sort((x,y)=>x.date<y.date?-1:1);$('hdat').hidden=!a.length;$('hset').hidden=!!a.length;$('hzc').hidden=!a.some(x=>x.sleep!=null);if(!a.length)return;
  const days=[6,5,4,3,2,1,0].map(ago);for(const[f,d,t,b,u]of[['steps','hsd','hst','hsb',v=>(+v).toLocaleString()],['sleep','hzd','hzt','hzb',v=>Math.floor(v)+'h '+Math.round(v%1*60)+'m']]){const l=a.filter(x=>x[f]!=null).at(-1),v=days.map(k=>+a.find(x=>x.date===k)?.[f]||0),m=Math.max(...v,1);
   $(d).textContent=l?fmt(l.date).toLowerCase():'none yet';$(t).textContent=l?u(l[f]):'0';$(b).innerHTML=v.map((q,i)=>`<div class="${i===6?'now':''}"><i style="height:${Math.round(q/m*80)}px"></i>${pd(days[i]).toLocaleDateString('en-US',{weekday:'narrow'})}</div>`).join('')}}
 // ---- shell

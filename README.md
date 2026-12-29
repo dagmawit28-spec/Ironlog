@@ -28,7 +28,7 @@ The camera times the lifting half of every rep. Slowing down is a sign you are g
 
 ## Apple Health
 
-A web page can't read Health. The Health tab opens an iPhone Shortcut named `Iron health` that copies `steps ... sleep ...`, then reads the clipboard. Each person's numbers stay on their own phone.
+A web page can't read Health. Claude reads it in a chat and sends one line per day, like `2026-12-28 steps 3407 sleep 7.2`. The Paste button on the Health tab saves them. The numbers stay on the phone.
 
 Icons are from [Lucide](https://lucide.dev) (ISC license).
 
