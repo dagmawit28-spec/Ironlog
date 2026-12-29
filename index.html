@@ -105,7 +105,7 @@ nav button{flex:1;min-height:56px;background:none;font-size:12px;font-weight:500
 #cn{position:absolute;left:16px;bottom:8px;z-index:2;font-size:min(38vw,180px);line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 #cb{padding:16px 16px calc(16px + var(--bot))}#cb p{min-height:48px}#cb .row{margin-top:8px}#cs{flex-grow:3!important}
 </style>
-<div id="cam" role="dialog" aria-label="Camera rep counter" hidden><div id="cv" class="me"><div id="ct"><p><small id="c1"></small><span id="c2"></span></p><button class="sq" id="cf" aria-label="Flip camera"><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg></button><button class="sq" id="cx" aria-label="Close camera"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><video id="vid" playsinline muted autoplay></video><canvas id="ck"></canvas><div id="cn"></div></div><div id="cb"><p id="cm2" role="status"></p><div class="row"><button id="cd" aria-label="One rep less"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button id="cu" aria-label="One rep more"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="pri" id="cs">Save set</button></div></div></div>
+<div id="cam" role="dialog" aria-label="Camera rep counter" hidden><div id="cv" class="me"><div id="ct"><p><small id="c1"></small><span id="c2"></span></p><button class="sq" id="cf" aria-label="Flip camera"><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg></button><button class="sq" id="cx" aria-label="Close camera"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><video id="vid" playsinline muted autoplay></video><canvas id="ck"></canvas><div id="cn"></div></div><div id="cb"><p id="cm2" role="status"></p><div class="row"><button id="cs">Start now</button></div></div></div>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -253,14 +253,14 @@ function strain(id,reps){const k=DOWN1.includes(id)?1:0,v=reps.map(q=>q.v[k]).fi
  return{slow:Math.max(0,Math.round((1-av(v.slice(-2))/top)*100)),short:av(rom.slice(-2))<av(rom.slice(0,2))*.75}}
 // 5 lb at a time, and only on a clear sign. Everything in the middle is left alone.
 function coach(l){const t=L[l.x.id],s=l.s,k=l.strain,hv=!t[7]&&s.w>0;if(t[7]==='s')return null;
- const say2=(d,m)=>({d:hv?d:0,m});
+ const say2=(d,m,up)=>({d:hv?d:0,m,up});
  if(s.r<t[4])return say2(-5,'Under '+t[4]+' reps'+(hv?', so it\'s a bit heavy.':'. That\'s a hard set.'));
  if(!k)return null;
  if(k.slow>=45||(k.short&&k.slow>=25))return say2(s.r<t[5]?-5:0,(k.short?'Reps got shorter and ':'You ')+'slowed '+k.slow+'%. '+(s.r<t[5]?'Too close to failure.':'Hard, but you hit your reps.'));
  if(k.slow<=12&&s.r>=t[5])return say2(5,'You barely slowed down ('+k.slow+'%). You have more in you.');
- return say2(0,'Slowed '+k.slow+'%. '+(k.slow<=12?'Plenty left, so aim for more reps.':'Right where you want it.'))}
-function adjust(){const l=log1,c=coach(l),n=l.x.sets.find(x=>!x.d);l.c=c;if(!n)return;if(l.auto){n.w=null;l.auto=false}if(c?.d&&n.w==null&&cfg().auto){n.w=Math.max(5,+l.s.w+c.d);l.auto=true}}
-const advice=()=>{const c=log1?.c;if(!c)return'';const w=log1.x.sets.find(x=>!x.d)?.w;return c.m+(log1.auto?' Next set: '+w+' lb.':c.d?' Try '+Math.max(5,log1.s.w+c.d)+' lb next time.':!L[log1.x.id][7]&&log1.s.w?' Keep the weight.':'')};
+ return k.slow<=12?say2(0,'You barely slowed down ('+k.slow+'%).',1):say2(0,'Slowed '+k.slow+'%. Right where you want it.')}
+function adjust(){const l=log1,c=coach(l),n=l.x.sets.find(x=>!x.d);l.c=c;if(!n)return;if(l.auto){n.w=null;l.auto=false}if(l.upr){n.r=null;l.upr=false}if(c?.up&&n.r==null&&cfg().auto){n.r=Math.min(L[l.x.id][5],l.s.r+1);l.upr=true}if(c?.d&&n.w==null&&cfg().auto){n.w=Math.max(5,+l.s.w+c.d);l.auto=true}}
+const advice=()=>{const c=log1?.c;if(!c)return'';const w=log1.x.sets.find(x=>!x.d)?.w;return c.m+(log1.upr?' Next set: go for '+log1.x.sets.find(x=>!x.d).r+'.':log1.auto?' Next set: '+w+' lb.':c.d?' Try '+Math.max(5,log1.s.w+c.d)+' lb next time.':!L[log1.x.id][7]&&log1.s.w?' Keep the weight.':'')};
 // ---- timer
 let end=0,tot=1,ti,tq,ac,rang;
 const wake=()=>{try{ac??=new AudioContext();ac.resume()}catch{}};
@@ -335,7 +335,7 @@ async function tracker(){if(lm)return lm;const got=[0,0],up=i=>n=>{got[i]=n;cmsg
  try{lm=await mk('GPU')}catch{lm=await mk('CPU')}return lm}
 function csync(){cq=nxt();if(!cq||!JO[cq.e.id]){closeCam();if(cq)toast('The camera can\'t count '+L[cq.e.id][0].toLowerCase()+'. Tap Set done instead.');return false}
  const e=cq.e,x=e.sets[cq.j],w=x.w??e.sets.slice(0,cq.j).reverse().find(q=>q.w!=null)?.w??hint(e.id).w;jo=JO[e.id];
- $('c1').textContent='Set '+(cq.j+1)+' of '+e.sets.length+', aim for '+tgt(e.id,cq.j);$('c2').textContent=L[e.id][0]+(w?', '+w+' lb':'');cc=counter(SWING[jo]);$('cn').textContent='0';return true}
+ $('c1').textContent='Set '+(cq.j+1)+' of '+e.sets.length+', '+(goal=rOf(e,cq.j))+' reps';$('c2').textContent=L[e.id][0]+(w?', '+w+' lb':'');cc=counter(SWING[jo]);$('cn').textContent='0';return true}
 async function stream(){strm?.getTracks().forEach(t=>t.stop());strm=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:640},height:{ideal:480}}});$('vid').srcObject=strm;$('cv').className=face==='user'?'me':'';await $('vid').play()}
 async function openCam(){try{ac??=new AudioContext();ac.resume()}catch{}
  $('cam').hidden=false;if(!csync())return;mode='load';$('cn').textContent='';cmsg('Asking for the camera');
@@ -350,10 +350,10 @@ function closeCam(){mode='';cancelAnimationFrame(raf);strm?.getTracks().forEach(
 function saveCam(){const q=cq,n=cc.n;if(!n)return cmsg('No reps counted yet.');q.e.sets[q.j].r=n;q.reps=cc.reps.length===n?cc.reps:null;logSet(q);
  if(!nxt()){closeCam();return}const a=q.i;if(!csync())return;if(cq.i!==a){closeCam();toast('Saved '+n+' reps. Next up: '+L[cq.e.id][0].toLowerCase());return}
  mode='rest';$('cs').textContent='Skip rest';cmsg('Saved '+n+' reps. '+(advice()||'Resting. The next set starts counting on its own.'))}
-let lastV=-1;
+let lastV=-1,goal=0;
 function loop(){raf=requestAnimationFrame(loop);const v=$('vid'),now=Date.now();
  if(mode==='rest'){const q=Math.ceil((end-now)/1000);if(q<=0||!resting)begin(6);else{$('cn').textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');return}}
- if(mode==='wait'){const q=Math.ceil((resume-now)/1000);if(q>0){$('cn').textContent=q;cmsg('Get set. Prop the phone to your side, 6 to 8 feet away, so it sees '+PLACE[jo]+'.')}else{mode='count';cc=counter(SWING[jo]);seen=now;$('cn').textContent='0';$('cs').textContent='Save set';cmsg('Go.')}}
+ if(mode==='wait'){const q=Math.ceil((resume-now)/1000);if(q>0){$('cn').textContent=q;cmsg('Get set. Prop the phone to your side, 6 to 8 feet away, so it sees '+PLACE[jo]+'.')}else{mode='count';cc=counter(SWING[jo]);seen=now;$('cn').textContent='0';$('cs').textContent='End set early';cmsg('Go.')}}
  if(!v.videoWidth||v.currentTime===lastV)return;lastV=v.currentTime;
  let q;try{q=lm.detectForVideo(v,performance.now())}catch{return}
  const c=$('ck'),g=c.getContext('2d');if(c.width!==v.videoWidth||c.height!==v.videoHeight){c.width=v.videoWidth;c.height=v.videoHeight}g.clearRect(0,0,c.width,c.height);
@@ -362,14 +362,13 @@ function loop(){raf=requestAnimationFrame(loop);const v=$('vid'),now=Date.now();
  const ok=P&&vis(side)>.45;
  if(ok){const z=T.map(i=>P[i+side]);g.strokeStyle=g.fillStyle=mode==='count'?'#4be07c':'#fff';g.lineWidth=c.width/90;g.lineCap='round';g.beginPath();z.forEach((a,i)=>g[i?'lineTo':'moveTo'](a.x*c.width,a.y*c.height));g.stroke();for(const a of z){g.beginPath();g.arc(a.x*c.width,a.y*c.height,c.width/60,0,7);g.fill()}}
  if(mode!=='count')return;
- if(ok){seen=now;if(cc.add(ang(...T.map(i=>W[i+side])),now)){$('cn').textContent=cc.n;blip()}else if(+$('cn').textContent!==cc.n)$('cn').textContent=cc.n}
+ if(ok){seen=now;if(cc.add(ang(...T.map(i=>W[i+side])),now)){$('cn').textContent=cc.n;blip();if(cc.n>=goal){setTimeout(blip,120);setTimeout(blip,240);return saveCam()}}else if(+$('cn').textContent!==cc.n)$('cn').textContent=cc.n}
  const idle=cc.n>=3?(now-cc.last)/1000:0;
- if(idle>=12)return saveCam();
- cmsg(idle>6?'Done? Saving '+cc.n+' reps in '+Math.ceil(12-idle)+'.':now-seen>1500?"Can't see "+PLACE[jo]+'. Move the phone back a bit.':'Counting. It saves itself when you stop.')}
+ if(idle>=8)return saveCam();
+ cmsg(idle>4?'Saving '+cc.n+' reps in '+Math.ceil(8-idle)+'.':now-seen>1500?"Can't see "+PLACE[jo]+'. Move the phone back a bit.':'Stops by itself at '+goal+'.')}
 const blip=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=620;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.07)}catch{}};
 $('cx').onclick=closeCam;
 $('cf').onclick=async()=>{if(!strm)return;face=face==='user'?'environment':'user';try{await stream()}catch{face='user';try{await stream()}catch{closeCam()}}};
-for(const[b,n]of[['cd',-1],['cu',1]])$(b).onclick=()=>{if(mode!=='count')return;cc.n+=n;$('cn').textContent=cc.n};
 $('cs').onclick=async()=>{if(mode==='no')openCam();
  else if(mode==='wait')resume=0;else if(mode==='rest'){stopRest();begin(3)}else if(mode==='count')saveCam()};
 // ---- muscles
