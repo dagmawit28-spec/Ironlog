@@ -57,7 +57,7 @@ input,select{width:100%;height:48px;border:0;border-radius:12px;background:var(-
 .set input[type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:#48484c;padding:0;flex:none;position:relative}.set input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}.set input:checked{background:var(--red)}.set input:checked::after{left:22px}.g{padding:0 16px}
 </style>
 <section class="wrap page" id="v-his" hidden><div class="top"><h2 id="hh"></h2><button class="sq" id="gear" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></div><div class="seg" id="seg"><button data-s="a" aria-pressed="true">Week</button><button data-s="b" aria-pressed="false">Best lifts</button><button data-s="c" aria-pressed="false">Weight</button></div>
-<div id="sa"><div class="block nums" id="nums"></div><div class="block card"><div class="top"><button class="sq" id="pm" aria-label="Previous month" style="background:none"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><h3 id="cm"></h3><button class="sq" id="nm" aria-label="Next month" style="background:none"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div><div class="cal" id="cal"></div></div><div class="block"><h3>Workouts</h3><div id="ses"></div></div></div>
+<p id="where" class="card" style="margin-bottom:16px" hidden></p><div id="sa"><div class="block nums" id="nums"></div><div class="block card"><div class="top"><button class="sq" id="pm" aria-label="Previous month" style="background:none"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><h3 id="cm"></h3><button class="sq" id="nm" aria-label="Next month" style="background:none"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div><div class="cal" id="cal"></div></div><div class="block"><h3>Workouts</h3><div id="ses"></div></div></div>
 <div id="sb2" hidden><div id="prs"></div></div>
 <div id="sc" hidden><form id="wf" class="row"><input id="wt" inputmode="decimal" placeholder="Today, lb" aria-label="Today's weight in pounds" autocomplete="off"><button class="pri">Save</button></form><svg id="wc" role="img" aria-label="Body weight over time"></svg><p class="mut" id="wn" style="margin-top:16px"></p></div></section>
 <style>
@@ -189,17 +189,17 @@ function lastHit(){const o=Object.fromEntries(Object.keys(MUS).map(m=>[m,9])),t=
 function pick2(){const w=today(),h=lastHit(),ds=doneS(),MAIN=[,['chest'],['back'],['abs'],['quads','hams'],['triceps','biceps']],rest=n=>Math.min(...MAIN[n].map(m=>h[m])),did=n=>ds.some(s=>s.n===n&&s.date>=ago(4));
  if(!ds.some(s=>s.date>=ago(9)))return[w,''];if(w===3||w>5){const lost=[4,2,1,5].filter(n=>(w===3?n<3:true)&&!ds.some(s=>s.n===n&&s.date>=ago((new Date().getDay()+6)%7))&&rest(n)>=2)[0];return lost?[lost,'You missed '+NS[lost].toLowerCase()+' this week, so it moved here.']:[w,'']}if(!did(w)&&rest(w)>=2)return[w,''];
  const o=[1,2,4,5,3].filter(n=>rest(n)>=2&&!did(n)).sort((a,b)=>rest(b)-rest(a));return o.length?[o[0],'Switched from '+NS[w].toLowerCase()+'. This is what\'s most rested.']:[w,'']}
-// ---- storage: every change is kept on this device first, then sent to the saved log
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let db=null,srv={},pend=LS.get('iron-pend',{}),busy=false,tm;
+// ---- storage: saved after every set, in two places on this device. the newest version of each entry always wins,
+// so two open copies of the app can't erase each other
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+let srv={},pend=LS.get('iron-pend',{}),store2=null;
+const merge=o=>{let n=0;for(const[k,v]of Object.entries(o||{}))if(v&&(!pend[k]||(v.u||0)>(pend[k].u||0))){pend[k]=v;n++}return n};
+const copy2=new Promise(ok=>{try{const q=indexedDB.open('iron-log',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(store2=q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
+const save2=()=>new Promise(ok=>{if(!store2)return ok(false);try{const t=store2.transaction('kv','readwrite');t.objectStore('kv').put(JSON.stringify(pend),'log');t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)}catch{ok(false)}});
+const saveAll=()=>{const a=LS.set('iron-pend',pend);save2().then(b=>{if(!a&&!b)toast("Couldn't save. Your phone may be out of space.")})};
 const all=()=>{const o={...srv,...pend};for(const k in o)if(!o[k]||o[k].gone)delete o[k];return o};
 const say=t=>{t&&toast(t)};
-function put(id,doc){pend[id]=JSON.parse(JSON.stringify({...doc,u:Date.now()}));LS.set('iron-pend',pend);clearTimeout(tm);tm=setTimeout(flush,500)}
-async function flush(){if(!db||busy)return;busy=true;let ok=true;
- for(const id of Object.keys(pend)){const p=pend[id];try{const r=db.doc('log/'+id);p.gone?await r.delete():await r.set(p);if(p.gone)delete srv[id];else srv[id]=p;if(pend[id]===p)delete pend[id]}catch{ok=false}}
- LS.set('iron-pend',pend);busy=false;
- say(ok?'':"Couldn't save to your log yet. It's kept on this phone and will retry.");
- if(Object.keys(pend).length){clearTimeout(tm);tm=setTimeout(flush,ok?300:8000)}}
+function put(id,doc){merge(LS.get('iron-pend',{}));pend[id]=JSON.parse(JSON.stringify({...doc,u:Math.max(Date.now(),(pend[id]?.u||0)+1)}));saveAll()}
 // ---- derived
 const sess=()=>Object.entries(all()).filter(([,d])=>d.k==='s').map(([id,d])=>({...d,id})).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t0||0)-(b.t0||0));
 const doneS=()=>sess().filter(s=>s.done);
@@ -263,13 +263,15 @@ if(stage==='lift'){if(!q){stage='wrap';return draw()}fi=q.i;const{e,j}=q,t=L[e.i
  if(stage==='rest'){const e=log1?.x,s=log1?.s;
   $('fbd').innerHTML=`<div style="flex:1;display:grid;align-content:center;min-height:176px"><h3>${hold?'Hold':'Rest'}</h3><div id="rt" role="timer"></div></div>`+(hold?'':`<div class="stack"><div class="card"><small>You did${s.w?' '+s.w+' lb for':''}</small><div class="nums2" style="margin-top:8px">${sc('did',s.r,unit(e.id))}</div><p id="adv" style="margin-top:8px"${advice()?'':' hidden'}>${esc(advice())}</p></div>`+(q?`<div class="card"><small>Next, set ${q.j+1} of ${q.e.sets.length}</small><h3>${esc(L[q.e.id][0])}</h3><small id="nx">${load(q.e,q.j)}</small></div>`:'')+'</div>')+`<button id="tap" style="background:none" data-act="ready">${hold?'Tap to stop':'Tap anywhere to go'}</button>`;tick();return}
  const mi=cur.run.mi??RUN[day],v=cur.ex.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(x.d?(+x.w||0)*(+x.r||0):0),0),0),n=nset(cur);
- $('fbd').innerHTML=`<div style="flex:1"><h2 style="margin:8px 0 24px">${n?'Lifting done':'Your run'}</h2><div class="stack">${n?`<div class="nums"><div><b class="big">${n}</b>sets</div><div><b class="big">${v.toLocaleString()}</b>lb moved</div></div>`:''}<div class="nb card"><output class="n" id="fm">${mi}</output><small>${RUN[day]?'miles':'miles, if you ran'}</small>${step('mi','miles')}</div><div class="nums" style="grid-template-columns:${n?'1fr 1fr':'1fr'}"><div><b class="big" id="kc">${kcal({...cur,run:{mi}})}</b>calories, about</div>${n?`<label class="card" for="lm" style="padding:16px"><input id="lm" inputmode="numeric" enterkeyhint="done" placeholder="Auto" value="${esc(cur.min)}" style="height:32px;padding:0;border-radius:0;font-size:28px;font-weight:700;color:#fff">minutes</label>`:''}</div></div></div><button class="go pri" data-act="finish">Finish</button>`}
+ $('fbd').innerHTML=`<div style="flex:1"><h2 style="margin:8px 0 24px">${n?'Lifting done':'Your run'}</h2>${n?'<p class="mut" style="margin:-16px 0 24px">Saved</p>':''}<div class="stack">${n?`<div class="nums"><div><b class="big">${n}</b>sets</div><div><b class="big">${v.toLocaleString()}</b>lb moved</div></div>`:''}<div class="nb card"><output class="n" id="fm">${mi}</output><small>${RUN[day]?'miles':'miles, if you ran'}</small>${step('mi','miles')}</div><div class="nums" style="grid-template-columns:${n?'1fr 1fr':'1fr'}"><div><b class="big" id="kc">${kcal({...cur,run:{mi}})}</b>calories, about</div>${n?`<label class="card" for="lm" style="padding:16px"><input id="lm" inputmode="numeric" enterkeyhint="done" placeholder="Auto" value="${esc(cur.min)}" style="height:32px;padding:0;border-radius:0;font-size:28px;font-weight:700;color:#fff">minutes</label>`:''}</div></div></div><button class="go pri" data-act="finish">Done</button>`}
 function logSet(q){const{e,j}=q,s=e.sets[j],t=L[e.id];s.w=wOf(e,j);s.r=rOf(e,j);s.d=true;fi=q.i;log1={x:e,s,strain:q.reps?strain(e.id,q.reps):null};if(log1.strain)s.slow=log1.strain.slow;adjust();
  const o=best(e.id,cid);if(o&&s.w&&t[7]!=='s'&&e1(s)>e1(o)&&!e.sets.some(z=>z!==s&&z.d&&e1(z)>=e1(s)))toast('New best: '+s.w+' lb × '+s.r);
- touch();if(nxt()){stage='rest';rest(rs(e.id))}else stage='wrap';draw()}
+ if(!nxt()&&!cur.done)seal(cur,Date.now());touch();if(nxt()){stage='rest';rest(rs(e.id))}else stage='wrap';draw()}
+const seal=(s,end)=>{if(s.min==null){const m=Math.round((end-(s.t0||end))/6e4);s.min=m>=10&&m<=180?m:nset(s)*3}s.kc=null;s.done=false;s.kc=kcal(s);s.done=true;s.t1=end};
+// a workout you walked away from still counts
+function sweep(){for(const s of sess())if(!s.done&&nset(s)&&(s.date<iso()?Date.now()-(s.u||0)>36e5:Date.now()-(s.u||0)>4*36e5)&&!(s.id===cid&&stage!=='home')){const{id,...d}=s;seal(d,s.u||s.t0);put(id,d)}}
 function finish(){if(cur.run.mi==null&&RUN[day])cur.run.mi=RUN[day];if(!nset(cur)&&!cur.run.mi)return toast('Log a set or a run first');
- if(cur.min==null&&nset(cur)){const m=Math.round((Date.now()-(cur.t0||Date.now()))/6e4);cur.min=m>=10&&m<=180?m:nset(cur)*3}
- cur.kc=null;cur.done=false;cur.kc=kcal(cur);cur.done=true;cur.t1=Date.now();touch();stage='home';draw();scrollTo(0,0);toast(N[day]+' done')}
+ seal(cur,Date.now());touch();stage='home';draw();scrollTo(0,0);toast('Saved. '+N[day]+', '+kcal(cur)+' calories')}
 // ---- strain: when a set gets hard, the lifting half of each rep slows down no matter how hard you push
 const DOWN1='bench incdb dips squat smith goblet bss lpress cgb push rdl fly skull'.split(' '); // these lower the weight first
 function strain(id,reps){const k=DOWN1.includes(id)?1:0,v=reps.map(q=>q.v[k]).filter(x=>x>0);if(v.length<4||v.length<reps.length-1)return null;
@@ -439,7 +441,8 @@ function one(m){const v=week()[m],d=[1,2,3,4,5].map(n=>[n,[...new Set(SLOT[n].fl
  sheet(MUS[m],`<div style="position:relative;height:280px;overflow:hidden;border-radius:16px;background:#ffffff0d">${bodyPic(vw(m),{[m]:1},{big:1,y:CY[m],w:.66})}</div><p>${+v.toFixed(1)} sets this week. ${v>=6?'Solid.':'About '+Math.ceil(6-v)+' more gets it to solid.'}</p>`+(d.length?d.map(([n,k])=>`<div class="li"><span>${k.map(q=>esc(L[q][0])).join(', ')}</span><span class="mut">${NS[n]}</span></div>`).join(''):'<p class="mut">No lift in your week targets this one directly. It gets worked as a helper.</p>'))}
 // ---- history
 $('seg').onclick=e=>{const s=e.target.dataset.s;if(!s)return;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s===s);$('sa').hidden=s!=='a';$('sb2').hidden=s!=='b';$('sc').hidden=s!=='c';his()};
-function his(){const ds=doneS(),now=new Date(),wk=ago((now.getDay()+6)%7),w=ds.filter(s=>s.date>=wk),days=new Set(w.map(s=>s.date)).size,tot=new Set(ds.map(s=>s.date)).size;
+const inApp=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+function his(){$('where').hidden=inApp||!/iPhone|iPad/.test(navigator.userAgent);$('where').textContent='You are in Safari. This log is separate from the Home Screen app, so stick to one.';const ds=doneS(),now=new Date(),wk=ago((now.getDay()+6)%7),w=ds.filter(s=>s.date>=wk),days=new Set(w.map(s=>s.date)).size,tot=new Set(ds.map(s=>s.date)).size;
  $('hh').textContent=days?days+(days===1?' day':' days')+' this week':'No days yet';
  const mi=w.reduce((a,s)=>a+(+s.run?.mi||0),0),rn=w.filter(s=>s.run?.mi).length;
  $('nums').innerHTML=[[w.reduce((a,s)=>a+kcal(s),0).toLocaleString(),'calories',1],[+mi.toFixed(1),'miles'],[w.reduce((a,s)=>a+nset(s),0),'sets'],[tot,'days all time']].map(x=>`<div><b class="big${x[2]?' hot':''}">${x[0]}</b>${x[1]}</div>`).join('');
@@ -474,10 +477,12 @@ $('o-len').onchange=e=>setCfg({len:+e.target.value,rest:{}});$('o-snd').onchange
 function show(v){view=v;$('v-set').hidden=v!=='set';for(const k of['work','mus','his','hea']){$('v-'+k).hidden=k!==v;k===v?$('n-'+k).setAttribute('aria-current','page'):$('n-'+k).removeAttribute('aria-current')}if(v==='mus')mus();if(v==='his')his();if(v==='hea')hea();if(v==='work')home();else $('sb').hidden=true}
 for(const k of['work','mus','his','hea'])$('n-'+k).onclick=()=>{show(k);scrollTo(0,0)};
 const start=()=>{const c=sess().filter(s=>!s.done&&Date.now()-(s.t0||0)<432e5).at(-1);open(c?c.n:pick2()[0]);show('work')};
-let shown=iso();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shown!==iso()){shown=iso();if(stage==='home')start()}});
+let shown=iso();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=merge(LS.get('iron-pend',{}));sweep();if(stage==='home'&&(n||shown!==iso())){shown=iso();const v=view;start();show(v)}});
+addEventListener('storage',e=>{if(e.key==='iron-pend'&&merge(LS.get('iron-pend',{}))&&stage==='home'){const v=view;start();show(v)}});
+copy2.then(d=>{if(!d)return;const q=d.transaction('kv').objectStore('kv').get('log');q.onsuccess=()=>{let o={};try{o=JSON.parse(q.result||'{}')}catch{}const n=merge(o);if(n)LS.set('iron-pend',pend);if(n&&stage==='home'){sweep();start()}save2()}});
 if(!LS.get('iron-m1',0)){if(all().cfg?.max?.s===345)setCfg({max:{b:cfg().max.b,s:305}});LS.set('iron-m1',1)}
 try{indexedDB.deleteDatabase('iron-photos')}catch{}
-start();
+sweep();start();
 // Everything is stored on this device. 'iron-pend' holds the whole log, one entry per session or weight.
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -486,7 +491,7 @@ $('bs').onclick=async()=>{const f=new File([JSON.stringify({app:'iron-log',log:a
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()};
 $('bl').onclick=()=>$('bf').click();
 $('bf').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=='iron-log'||typeof d.log!=='object')throw 0;let n=0;
- for(const[k,v]of Object.entries(d.log))if(v&&(!pend[k]||(pend[k].u||0)<(v.u||0))){pend[k]=v;n++}LS.set('iron-pend',pend);start();show('his');toast(n+' entries loaded')}catch{toast("That isn't an iron log backup")}e.target.value=''};
+ for(const[k,v]of Object.entries(d.log))if(v&&(!pend[k]||(pend[k].u||0)<(v.u||0))){pend[k]=v;n++}saveAll();start();show('his');toast(n+' entries loaded')}catch{toast("That isn't an iron log backup")}e.target.value=''};
 
 }
 </script></body></html>
