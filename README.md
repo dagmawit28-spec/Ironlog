@@ -20,8 +20,8 @@ The camera times the lifting half of every rep. Slowing down is a sign you are g
 
 ## Files
 
-- `index.html`: the whole app. Exercises are in `L`, the six days in `D`.
-- `pose/`: Google MediaPipe Tasks Vision 0.10.14 and the pose landmarker lite model (Apache 2.0).
+- `index.html`: the whole app. Exercises are in `L`, the workouts in `SLOT`, starting weights in `SHARE`.
+- `pose/`: Google MediaPipe Tasks Vision 0.10.14 and the pose landmarker full model (Apache 2.0).
 - `sw.js`: offline support.
 
 `body/` holds pictures rendered from [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) (CC BY-SA 4.0), which is based on BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 Japan). Changes: head removed, some muscles enlarged, recoloured, cut into one layer per muscle. The pictures are shared under CC BY-SA 4.0.
