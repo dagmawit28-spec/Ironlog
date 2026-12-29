@@ -24,6 +24,14 @@ The camera times the lifting half of every rep. Slowing down is a sign you are g
 - `pose/`: Google MediaPipe Tasks Vision 0.10.14 and the pose landmarker lite model (Apache 2.0).
 - `sw.js`: offline support.
 
+`body/` holds pictures rendered from [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) (CC BY-SA 4.0), which is based on BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 Japan). Changes: head removed, some muscles enlarged, recoloured, cut into one layer per muscle. The pictures are shared under CC BY-SA 4.0.
+
+## Apple Health
+
+A web page can't read Health. The Health tab opens an iPhone Shortcut named `Iron health` that copies `steps ... sleep ...`, then reads the clipboard. Each person's numbers stay on their own phone.
+
+Icons are from [Lucide](https://lucide.dev) (ISC license).
+
 ## Run it locally
 
 `python3 -m http.server`, then open http://localhost:8000
