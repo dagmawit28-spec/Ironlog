@@ -4,7 +4,7 @@
 <title>Dag's iron log</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-plate-180.png"><link rel="icon" href="icon-plate-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron log"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e0e0f">
-<meta name="claude:search" content="A phone workout tracker for a six-day lifting and running split. It shows one lift at a time with a big Set done button and a full-screen rest countdown. You finish each day and see calories, a body map of muscles worked or missed, training days, personal records and body weight. A camera counter tracks a joint and counts reps hands-free. It also reads how much reps slow down and suggests the next weight. Plain black with one red accent, big numbers, and your own photos or a drawn body. Also: gym log, workout app, lifting tracker.">
+<meta name="claude:search" content="A phone workout tracker for a six-day lifting and running split. It shows one lift at a time with a big Set done button and a full-screen rest countdown. You finish each day and see calories, a body map of muscles worked or missed, training days, personal records and body weight. A camera counter tracks a joint and counts reps hands-free. It also reads how much reps slow down and suggests the next weight. Plain black with one red accent, big numbers and a realistic muscle body. Also: gym log, workout app, lifting tracker.">
 <style>
 /* 8 pt grid. type scale 13 15 17 20 28 40 64. glass only where a layer sits over a picture. */
 :root{color-scheme:dark;--bg:#0b0b0d;--card:#ffffff14;--glass:#17171ab3;--ink:#fff;--mut:#a5a5ab;--red:#d2181f;--act:#ff6961;--soft:var(--card);--line:#333;--m0:#39393d;--m1:#6d2b2d;--m2:#b8242a;--m3:#ff5a52;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
@@ -71,12 +71,12 @@ input,select{width:100%;height:48px;border:0;border-radius:12px;background:var(-
 <div class="block"><h3>Rest</h3><div class="card g"><label class="set" for="o-len">Length<select id="o-len"><option value="0.75">Shorter</option><option value="1">Normal</option><option value="1.25">Longer</option></select></label><label class="set" for="o-snd">Sound<input type="checkbox" id="o-snd"></label></div></div>
 <div class="block"><h3>Weights</h3><div class="card g"><label class="set" for="o-auto">Adjust my weight<input type="checkbox" id="o-auto"></label></div></div>
 <div class="block"><h3>Your maxes</h3><div class="card g"><button class="set" id="omax">Bench and squat<span class="mut" id="omt"></span></button></div></div>
-<div class="block"><h3>Your log</h3><div class="card g"><button class="set" id="bs">Save backup<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button><button class="set" id="bl">Load backup<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div><p class="mut" style="margin-top:8px">Everything is kept on this phone. Backups don't include photos.</p><p class="mut" style="margin-top:24px;font-size:13px">Body rendered from BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan, and Z-Anatomy, CC BY-SA 4.0. Pictures shared under CC BY-SA 4.0.</p><input type="file" id="bf" accept=".json,application/json" hidden><input type="file" id="pf" accept="image/*" hidden></div></section>
+<div class="block"><h3>Your log</h3><div class="card g"><button class="set" id="bs">Save backup<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button><button class="set" id="bl">Load backup<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div><p class="mut" style="margin-top:8px">Everything is kept on this phone.</p><p class="mut" style="margin-top:24px;font-size:13px">Body rendered from BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan, and Z-Anatomy, CC BY-SA 4.0. Pictures shared under CC BY-SA 4.0.</p><input type="file" id="bf" accept=".json,application/json" hidden></div></section>
 <style>
 nav div{display:flex;max-width:560px;margin:auto}
 nav button{flex:1;min-height:56px;background:none;font-size:12px;font-weight:500;color:var(--mut);display:grid;place-items:center;align-content:center;gap:4px;padding:0}nav [aria-current=page]{color:#fff}
 </style>
-<div id="dock"><div id="sb"><div class="wrap"><button class="pri go" id="startb">Start</button></div></div><nav aria-label="Views"><div><button id="n-work"><svg class="i" aria-hidden="true"><use href="#i-work"/></svg>Workout</button><button id="n-mus"><svg class="i" aria-hidden="true"><use href="#i-mus"/></svg>Muscles</button><button id="n-his"><svg class="i" aria-hidden="true"><use href="#i-his"/></svg>History</button><button id="n-hea"><svg class="i" aria-hidden="true"><use href="#i-hea"/></svg>Health</button></div></nav></div>
+<div id="dock"><div id="sb"><div class="wrap"><div class="act"><button id="again" data-act="restart" style="min-height:56px" hidden>Start over</button><button class="pri go" id="startb">Start</button></div></div></div><nav aria-label="Views"><div><button id="n-work"><svg class="i" aria-hidden="true"><use href="#i-work"/></svg>Workout</button><button id="n-mus"><svg class="i" aria-hidden="true"><use href="#i-mus"/></svg>Muscles</button><button id="n-his"><svg class="i" aria-hidden="true"><use href="#i-his"/></svg>History</button><button id="n-hea"><svg class="i" aria-hidden="true"><use href="#i-hea"/></svg>Health</button></div></nav></div>
 <style>
 #foc{position:fixed;left:0;right:0;top:0;height:100%;z-index:8;background:var(--bg);overflow:hidden}
 #foc>.wrap{position:relative;height:100%;display:flex;flex-direction:column;padding-top:calc(8px + var(--top));padding-bottom:calc(16px + var(--bot))}
@@ -88,7 +88,7 @@ nav button{flex:1;min-height:56px;background:none;font-size:12px;font-weight:500
 #fig{flex:1 1 0;min-height:40px}
 .nb .n{height:64px;line-height:64px;display:block;width:100%;background:none;border-radius:0;padding:0;font-size:64px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.nb input::placeholder{color:#77777d}
 .nums2{display:flex;gap:24px;margin-top:8px}.sc{position:relative;display:block;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none}.sc input{width:auto;field-sizing:content;min-width:1ch;max-width:3.4ch;height:72px;padding:0;border-radius:0;background:none!important;font-size:64px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;touch-action:none}.sc span{display:flex;align-items:center;gap:4px;color:#d6d6da;font-weight:400}.sc .i{width:16px;height:16px;opacity:.7}.sc.drag{color:var(--act)}.sc input:focus-visible{outline:0;color:var(--act)}
-.act{display:flex;gap:8px}#foc .act .go{flex:1;width:auto}.act .sq{width:56px;height:56px;background:#ffffff1f}#tap{color:#ffffffd9;text-align:center;padding:8px 0}
+.act{display:flex;gap:8px}#foc .act .go,#sb .go{flex:1;width:auto}.act .sq{width:56px;height:56px;background:#ffffff1f}#tap{color:#ffffffd9;text-align:center;padding:8px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.st{display:flex;gap:8px;margin-top:8px}.st button{flex:1;padding:0;background:#ffffff1f}
 .last{margin:16px 0;min-height:24px;color:var(--mut)}.sm{display:flex;gap:8px;margin-top:8px;flex:none}.sm button{flex:1;padding:0 8px;font-size:15px}#foc .go{flex:none}
 #foc.kb #fig,#foc.kb #fbg,#foc.kb .sm,#foc.kb .last{display:none}#foc.kb .go{margin-top:16px}#foc.kb>.wrap{padding-bottom:8px}
@@ -223,7 +223,7 @@ function hint(id){const p=lastOf(id,cid),t=L[id];if(!p){const q=guess(id);return
  const xs=p.e.sets.filter(x=>x.d),w=Math.max(...xs.map(x=>+x.w||0)),top=xs.length>=t[3]&&xs.every(x=>+x.r>=t[5]);
  const miss=xs.filter(x=>+x.r<t[4]).length>=2,end0=+xs.at(-1).w||0;if(miss&&w&&t[7]!=='s')return{xs,w:Math.max(5,Math.min(end0<w?end0:1e9,Math.round(w*.95/5)*5)),h:'Lighter than last time so you can hit your reps.'};
  return{xs,w:w?(top?w+5:w):null,h:top?(t[7]==='s'?'You held them all last time. Go 10 seconds longer.':w?'You hit every rep last time. Go up 5 lb.':'You hit every rep last time. Add a rep or some weight.'):''}}
-const tgt=(id,j)=>{const t=L[id],p=hint(id),v=p.xs?.[j]??p.xs?.at(-1);if(t[7]==='s')return Math.min(t[5],v?.r||t[5]);if(!v||(p.h&&p.w))return t[4];return Math.min(t[5],(+v.r||t[4])+1)};
+const tgt=(id,j)=>{const t=L[id],p=hint(id),v=p.xs?.[j]??p.xs?.at(-1);if(t[7]==='s')return Math.min(t[5],v?.r||t[5]);if(!v||(p.h&&p.w))return t[7]==='b'?Math.ceil((t[4]+t[5])/2):t[4];return Math.min(t[5],(+v.r||t[4])+1)};
 const cfg=()=>({len:1,snd:true,auto:true,max:{b:245,s:305},...all().cfg}),setCfg=o=>put('cfg',{...cfg(),...o,k:'c'});
 const rs=id=>+(cfg().rest?.[id])||Math.round(L[id][6]*cfg().len/5)*5;
 // which joint the camera watches for each lift: elbow, knee, hip or shoulder
@@ -234,11 +234,8 @@ const BACK=['back','rear','lowback','triceps','glutes','hams','calves'],vw=m=>BA
 const CY={chest:.17,shoulders:.15,rear:.17,back:.2,lowback:.3,biceps:.2,triceps:.2,forearms:.32,abs:.28,glutes:.42,quads:.53,hams:.57,calves:.76};
 const bodyPic=(v,lit,o={})=>{const z=o.big?'':'-s';return`<span class="bd${o.full?' full':''}" style="--w:${o.w||.78};--y:${o.y||.2}"><img src="body/${v}${z}.webp" alt="">${Object.entries(lit).map(([m,k])=>{const b=BX[v+'-'+m];return b&&k?`<img src="body/${v}-${m}${z}.webp" alt="" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%;opacity:${k}">`:''}).join('')}</span>`};
 const mm=(id,k)=>L[id][k].split(' ').filter(Boolean),names=a=>a.map((m,i)=>i?MUS[m].toLowerCase():MUS[m]).join(', ');
-// your own photos live in this browser's database, shrunk to 900 px
-const PH={};const idb=new Promise(ok=>{try{const q=indexedDB.open('iron-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
-idb.then(d=>{if(!d)return;const c=d.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const v=c.result;if(v){PH[v.key]=URL.createObjectURL(new Blob([v.value],{type:'image/jpeg'}));v.continue()}else if(Object.keys(PH).length&&!document.activeElement?.closest?.('.sc'))draw()}});
 const liftPic=(id,o)=>{const a=mm(id,1),lit={};mm(id,2).forEach(m=>lit[m]=.4);a.forEach(m=>lit[m]=1);return bodyPic(vw(a[0]),lit,{y:CY[a[0]],...o})};
-const art=(id,o)=>PH[id]?`<img src="${PH[id]}" alt="">`:liftPic(id,o);
+const art=liftPic;
 const open1=e=>e.sets.some(x=>!x.d),unit=id=>L[id][7]==='s'?'sec':'reps',rng=t=>t[4]===t[5]?t[4]:t[4]+'–'+t[5];
 function nxt(){const n=cur.ex.length;for(let k=0;k<n;k++){const i=(fi+k)%n,e=cur.ex[i];if(open1(e))return{i,e,j:e.sets.findIndex(x=>!x.d)}}return null}
 const wOf=(e,j)=>e.sets[j].w??e.sets.slice(0,j).reverse().find(q=>q.w!=null)?.w??hint(e.id).w,rOf=(e,j)=>e.sets[j].r??tgt(e.id,j);
@@ -252,17 +249,17 @@ function home(){const wk=ago((new Date().getDay()+6)%7),dn=new Set(doneS().filte
  const f0=cur.ex[0]?mm(cur.ex[0].id,1)[0]:'quads',lit={};cur.ex.forEach(e=>{mm(e.id,2).forEach(m=>lit[m]??=.35);mm(e.id,1).forEach(m=>lit[m]=1)});if(RUN[day]&&!cur.ex.length)for(const m of['quads','hams','calves'])lit[m]=1;
  const hk=day+JSON.stringify(lit);if(hk!==home.k){home.k=hk;$('hf0').innerHTML=bodyPic(vw(f0),lit,{big:1,y:CY[f0]-.02,w:.86})}
  const wy=(day===k&&pick2()[1])||(!cur.done&&g.why)||'';$('why').textContent=wy;$('why').hidden=!wy;$('maxf').hidden=!!cfg().max;$('sb').hidden=view!=='work'||!cfg().max&&!sess().length;
- $('plan').innerHTML=plan();$('addb').hidden=day===7;$('startb').textContent=cur.done?'Reopen':day===7?'Train anyway':nset(cur)?'Keep going':!c&&RUN[day]?'Log the run':!c?'Pick a lift':'Start'}
+ $('plan').innerHTML=plan();$('addb').hidden=day===7;$('again').hidden=!nset(cur);$('startb').textContent=cur.done?'Reopen':day===7?'Train anyway':nset(cur)?'Keep going':!c&&RUN[day]?'Log the run':!c?'Pick a lift':'Start'}
 // a number you drag up or down, or tap to type
 const sc=(k,v,u)=>`<label class="sc" data-sc="${k}"><input id="s-${k}" role="spinbutton" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="${u}" aria-valuenow="${esc(v)}" value="${esc(v)}" placeholder="0"><span>${u}${I('ud')}</span></label>`;
 const step=(k,v)=>`<div class="st"><button data-act="${k}" data-v="-1" aria-label="Less ${v}">${I('minus')}</button><button data-act="${k}" data-v="1" aria-label="More ${v}">${I('plus')}</button></div>`;
-function draw(){const f=$('foc');f.hidden=stage==='home';f.className=stage==='rest'?'rest':stage==='wrap'?'wrapup':'';const bq=nxt()?.e.id||cur.ex.at(-1)?.id||'squat',bk=bq+(PH[bq]||'');if(stage!=='home'&&bk!==draw.k){draw.k=bk;$('fbg').innerHTML=art(bq,{big:1,w:.8})}$('fill').hidden=stage!=='rest';
+function draw(){const f=$('foc');f.hidden=stage==='home';f.className=stage==='rest'?'rest':stage==='wrap'?'wrapup':'';const bq=nxt()?.e.id||cur.ex.at(-1)?.id||'squat',bk=bq;if(stage!=='home'&&bk!==draw.k){draw.k=bk;$('fbg').innerHTML=art(bq,{big:1,w:.8})}$('fill').hidden=stage!=='rest';
  if(stage==='home'){home();return}
  $('pg').innerHTML=cur.ex.map((e,i)=>`<i class="${stage==='lift'&&i===(nxt()?.i)?'on':''}" style="--p:${e.sets.filter(x=>x.d).length/e.sets.length*100}%"></i>`).join('');
  const q=nxt();
 if(stage==='lift'){if(!q){stage='wrap';return draw()}fi=q.i;const{e,j}=q,t=L[e.id],h=hint(e.id),w=wOf(e,j),sec=t[7]==='s',p=h.xs?.[j]??h.xs?.at(-1),un=sec?'seconds':e.id==='sled'?'trips':e.id==='bss'?'reps each leg':'reps';
-  $('fbd').innerHTML=`<div id="fig"></div><div id="lift"><small>Set ${j+1} of ${e.sets.length}</small><h2>${esc(t[0])}</h2><div class="nums2">${sec?'':sc('w',w??'',t[7]==='b'?'extra lb':EACH.includes(e.id)?'lb each hand':'lb')}${sc('r',rOf(e,j),un)}</div>
-  <p class="last" style="margin:8px 0 16px">${esc(h.h||(p?'Last time '+(+p.w?+p.w+' lb × ':'')+(+p.r)+' '+unit(e.id):'Drag a number to change it'))}</p><div class="act">${JO[e.id]?`<button class="sq" data-act="cam" aria-label="Count with the camera">${I('cam')}</button>`:''}<button class="go pri" data-act="${sec?'hold':'done'}">${sec?'Start':'Set done'}</button></div></div>`;return}
+  $('fbd').innerHTML=`<div id="fig"></div><div id="lift"><small>Set ${j+1} of ${e.sets.length}</small><h2>${esc(t[0])}</h2><div class="nums2">${sec||(t[7]==='b'&&!(w>0))?'':sc('w',w??'',t[7]==='b'?'extra lb':EACH.includes(e.id)?'lb each hand':'lb')}${sc('r',rOf(e,j),un)}</div>
+  <p class="last" style="margin:8px 0 16px">${esc(h.h||(p?'Last time '+(+p.w?+p.w+' lb × ':'')+(+p.r)+' '+unit(e.id):'Drag a number to change it'))}</p>${t[7]==='b'&&!(w>0)?`<button data-act="addw" style="margin-bottom:8px;width:100%">Add weight</button>`:''}<div class="act">${JO[e.id]?`<button class="sq" data-act="cam" aria-label="Count with the camera">${I('cam')}</button>`:''}<button class="go pri" data-act="${sec?'hold':'done'}">${sec?'Start':'Set done'}</button></div></div>`;return}
  if(stage==='rest'){const e=log1?.x,s=log1?.s;
   $('fbd').innerHTML=`<div style="flex:1;display:grid;align-content:center;min-height:176px"><h3>${hold?'Hold':'Rest'}</h3><div id="rt" role="timer"></div></div>`+(hold?'':`<div class="stack"><div class="card"><small>You did${s.w?' '+s.w+' lb for':''}</small><div class="nums2" style="margin:0">${sc('did',s.r,unit(e.id))}</div><p id="adv" style="margin-top:8px"${advice()?'':' hidden'}>${esc(advice())}</p></div>`+(q?`<div class="card"><small>Next, set ${q.j+1} of ${q.e.sets.length}</small><h3>${esc(L[q.e.id][0])}</h3><small id="nx">${load(q.e,q.j)}</small></div>`:'')+'</div>')+`<button id="tap" style="background:none" data-act="ready">${hold?'Tap to stop':'Tap anywhere to go'}</button>`;tick();return}
  const mi=cur.run.mi??RUN[day],v=cur.ex.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(x.d?(+x.w||0)*(+x.r||0):0),0),0),n=nset(cur);
@@ -301,12 +298,16 @@ $('tu').onclick=()=>{$('toast').hidden=true;undo?.()};
 let shBack;const sheet=(t,h)=>{if($('sheet').hidden)shBack=document.activeElement;$('sh').innerHTML=`<div class="hd"><h2>${esc(t)}</h2><button class="sq" data-act="close" aria-label="Close">${I('x')}</button></div><div class="stack">${h}</div>`;$('sheet').hidden=false;$('sh').scrollTop=0},shut=()=>{$('sheet').hidden=true;shBack?.focus?.()};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))shut()};
 const pick=(a,ids)=>ids.map(k=>`<button class="lift" data-act="${a}" data-v="${k}"><span class="pic">${art(k)}</span><span>${esc(L[k][0])}</span></button>`).join('');
-function more(i){const e=cur.ex[i],t=L[e.id],r=rs(e.id);sheet(t[0],e.sets.map((s,j)=>s.d?`<div class="ed"><b>Set ${j+1}</b><input id="w${j}" data-ed="w" data-i="${i}" data-j="${j}" inputmode="decimal" aria-label="Set ${j+1} weight" value="${esc(s.w)}" placeholder="lb"><input id="r${j}" data-ed="r" data-i="${i}" data-j="${j}" inputmode="numeric" aria-label="Set ${j+1} ${unit(e.id)}" value="${esc(s.r)}"><button data-act="unset" data-v="${i}-${j}">Redo</button></div>`:'').join('')+`<label class="set card" style="padding:0 16px;border-radius:12px;background:var(--card)" for="rsel">Rest<select id="rsel" data-rest="${e.id}">${[...new Set([20,30,45,60,75,90,120,150,180,r])].sort((a,b)=>a-b).map(q=>`<option value="${q}"${q===r?' selected':''}>${q<60?q+' sec':Math.floor(q/60)+' min'+(q%60?' '+q%60+' sec':'')}</option>`).join('')}</select></label><div class="row"><button data-act="addset" data-v="${i}">Add set</button><button data-act="skip" data-v="${i}">Skip lift</button></div>`+(PH[e.id]?`<button data-act="nophoto" data-v="${e.id}">Remove photo</button>`:''))}
+function more(i){const e=cur.ex[i],t=L[e.id],r=rs(e.id);sheet(t[0],e.sets.map((s,j)=>s.d?`<div class="ed"><b>Set ${j+1}</b><input id="w${j}" data-ed="w" data-i="${i}" data-j="${j}" inputmode="decimal" aria-label="Set ${j+1} weight" value="${esc(s.w)}" placeholder="lb"><input id="r${j}" data-ed="r" data-i="${i}" data-j="${j}" inputmode="numeric" aria-label="Set ${j+1} ${unit(e.id)}" value="${esc(s.r)}"><button data-act="unset" data-v="${i}-${j}">Redo</button></div>`:'').join('')+`<label class="set card" style="padding:0 16px;border-radius:12px;background:var(--card)" for="rsel">Rest<select id="rsel" data-rest="${e.id}">${[...new Set([20,30,45,60,75,90,120,150,180,r])].sort((a,b)=>a-b).map(q=>`<option value="${q}"${q===r?' selected':''}>${q<60?q+' sec':Math.floor(q/60)+' min'+(q%60?' '+q%60+' sec':'')}</option>`).join('')}</select></label><div class="row"><button data-act="addset" data-v="${i}">Add set</button><button data-act="skip" data-v="${i}">Skip lift</button></div>`)}
 const act={
  day:v=>open(+v),
  jump:v=>{shut();const e=cur.ex[v];if(cur.done||!open1(e)||(stage!=='home'&&nxt()?.i===+v))return more(+v);if(resting&&!hold){clearInterval(ti);resting=false}fi=+v;stage='lift';draw()},
  wrap:()=>{shut();if(resting){clearInterval(ti);resting=false;hold=null}stage='wrap';draw()},
  done:()=>{const q=nxt(),t=L[q.e.id];if(!t[7]&&!wOf(q.e,q.j)&&!act.warned){act.warned=true;$('s-w').focus();return toast('Add your weight first')}act.warned=false;wake();logSet(q)},
+ addw:()=>{const q=nxt();q.e.sets[q.j].w=10;draw()},
+ later:()=>{shut();leave()},
+ endnow:()=>{shut();if(resting){clearInterval(ti);resting=false;hold=null}finish()},
+ restart:()=>{shut();if(resting){clearInterval(ti);resting=false}hold=null;const id=cid,o=id&&all()[id],d=day;if(id)put(id,{gone:true});open(d);show('work');scrollTo(0,0);toast('Starting fresh',o?()=>{put(id,o);open(d)}:null)},
  hold:()=>{const q=nxt(),r=rOf(q.e,q.j);hold={q,r,t:Date.now()};stage='rest';rest(r);draw()},
  ready:()=>stopRest(),
  mi:v=>{cur.run.mi=Math.max(0,(cur.run.mi??RUN[day])+v*.5);$('fm').textContent=cur.run.mi;touch();$('kc').textContent=kcal(cur)},
@@ -319,10 +320,7 @@ const act={
  addset:v=>{cur.ex[v].sets.push({w:null,r:null,d:false});touch();fi=+v;shut();if(stage!=='home'&&!resting)stage='lift';draw()},
  unset:v=>{const[i,j]=v.split('-');cur.ex[i].sets[j].d=false;fi=+i;touch();shut();if(resting){clearInterval(ti);resting=false}if(stage!=='home')stage='lift';draw()},
  skip:v=>{const c=JSON.stringify(cur.ex),e=cur.ex[v],k=e.sets.filter(s=>s.d);if(k.length)e.sets=k;else cur.ex.splice(v,1);touch();shut();if(resting){clearInterval(ti);resting=false}if(stage==='rest')stage='lift';draw();toast(L[e.id][0]+' skipped',()=>{cur.ex=JSON.parse(c);fi=+v;touch();if(stage==='wrap')stage='lift';draw()})},
- photo:()=>{phId=cur.ex[nxt()?.i??fi].id;$('pf').click()},nophoto:async v=>{const d=await idb;d?.transaction('p','readwrite').objectStore('p').delete(v);URL.revokeObjectURL(PH[v]);delete PH[v];shut();draw()},
  mus:v=>one(v)};
-let phId;$('pf').onchange=async e=>{const f=e.target.files[0],id=phId;e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
- const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82)),buf=await b.arrayBuffer(),d=await idb;if(!d)throw 0;await new Promise((ok,no)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(buf,id);t.oncomplete=ok;t.onerror=no});PH[id]=URL.createObjectURL(b);draw();toast('Photo saved')}catch{toast("Couldn't save that photo")}};
 // keep the main button above the keyboard
 const vv=window.visualViewport,fit=()=>{const f=$('foc'),up=!!document.activeElement?.matches?.('#foc input')&&innerHeight-vv.height>120;f.classList.toggle('kb',up);f.style.height=up?vv.height+'px':'';f.style.top=up?vv.offsetTop+'px':''};
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
@@ -345,7 +343,8 @@ document.addEventListener('change',e=>{const id=e.target.dataset.rest;if(id)setC
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)shut();if(e.key==='Enter'&&e.target.matches('.sc input,#lm'))e.target.blur()});
 $('startb').onclick=()=>{wake();if(day===7)return open(0);if(cur.done){cur.done=false;cur.kc=null;touch();return draw()}if(!cur.ex.length&&!RUN[day])return act.add();stage=resting?'rest':nxt()?'lift':'wrap';draw()};
 $('addb').onclick=act.add;if(!LS.get('iron-tip',0)){const o=$('startb').onclick;$('startb').onclick=()=>{o();if(stage==='lift'){LS.set('iron-tip',1);toast('Swipe to switch lifts. Drag a number to change it.')}}}
-$('fx').onclick=()=>{if(hold){hold=null;clearInterval(ti);resting=false}stage='home';draw()};$('fp').onclick=()=>{const q=nxt();sheet(q?L[q.e.id][0]:N[day],(q?`<div class="row"><button data-act="swap">Swap</button><button data-act="skip" data-v="${q.i}">Skip</button><button data-act="photo">Photo</button></div><h3 style="margin-top:16px">${N[day]}</h3>`:'')+plan(q?.i))};
+const leave=()=>{if(hold){hold=null;clearInterval(ti);resting=false}stage='home';draw()};
+$('fx').onclick=()=>nset(cur)&&!cur.done?sheet('Leave workout?','<button class="pri go" data-act="endnow">Finish now</button><button data-act="later">Save for later</button><button data-act="restart">Start over</button>'):leave();$('fp').onclick=()=>{const q=nxt();sheet(q?L[q.e.id][0]:N[day],(q?`<div class="row"><button data-act="swap">Swap</button><button data-act="skip" data-v="${q.i}">Skip</button></div><h3 style="margin-top:16px">${N[day]}</h3>`:'')+plan(q?.i))};
 // ---- camera rep counter: runs on this device, no video is saved or sent
 const PT={e:[11,13,15],k:[23,25,27],h:[11,23,25],s:[23,11,13]},SWING={e:45,k:38,h:35,s:35};
 const PLACE={e:'your whole arm',k:'your hips, knees and feet',h:'your shoulders, hips and knees',s:'your hips and arms'};
@@ -477,6 +476,7 @@ for(const k of['work','mus','his','hea'])$('n-'+k).onclick=()=>{show(k);scrollTo
 const start=()=>{const c=sess().filter(s=>!s.done&&Date.now()-(s.t0||0)<432e5).at(-1);open(c?c.n:pick2()[0]);show('work')};
 let shown=iso();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shown!==iso()){shown=iso();if(stage==='home')start()}});
 if(!LS.get('iron-m1',0)){if(all().cfg?.max?.s===345)setCfg({max:{b:cfg().max.b,s:305}});LS.set('iron-m1',1)}
+try{indexedDB.deleteDatabase('iron-photos')}catch{}
 start();
 // Everything is stored on this device. 'iron-pend' holds the whole log, one entry per session or weight.
 navigator.storage?.persist?.();
