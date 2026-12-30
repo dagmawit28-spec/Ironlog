@@ -37,3 +37,5 @@ Icons are from [Lucide](https://lucide.dev) (ISC license).
 ## Run it locally
 
 `python3 -m http.server`, then open http://localhost:8000
+
+Font: Archivo, SIL Open Font License (fonts/OFL.txt).
