@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="v" content="1798591112">
+<meta name="v" content="1798592513">
 <title>Dag's iron log</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-plate-180.png"><link rel="icon" href="icon-plate-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron log"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0B0A0F">
@@ -21,7 +21,7 @@
 --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 /* ---- base ---- */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--base)}body{margin:0;color:var(--text);font:450 16px/1.4 Archivo,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(176px + var(--bot))}
+html{background:var(--base)}body{margin:0;color:var(--text);font:450 16px/1.4 Archivo,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(184px + var(--bot))}
 body::before{content:"";position:fixed;z-index:20;left:0;right:0;top:0;height:var(--top);background:var(--base)}
 h1,h2,h3{margin:0;word-spacing:.08em;font-weight:700;line-height:1.05}h1{font-size:40px;letter-spacing:-.04em}h2{font-size:28px;letter-spacing:-.035em;overflow-wrap:break-word}h3{font-size:17px;letter-spacing:-.02em;line-height:1.2}p{margin:0}small,.mut{color:var(--muted);font-size:14px}
 .big,.n,.pr,#rt,#cn,.hug b,#lm,.sc input{font-stretch:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
@@ -30,7 +30,7 @@ input,select{width:100%;height:52px;border:var(--hair);border-radius:var(--r);ba
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}input:focus-visible{outline-offset:-1px}[hidden]{display:none!important}
 .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;color:var(--muted)}button:active .i{color:var(--text)}
 .wrap{max-width:560px;margin:auto;padding-inline:20px}
-.pri,.yes,#startb,#foc .go{background:var(--purple);color:var(--text)}.pri:hover,.yes:hover,#startb:hover,#foc .go:hover,.pri:active,.yes:active,#startb:active,#foc .go:active{background:var(--purple-hi)}
+.pri,.yes,#startb:not(.sec),#foc .go{background:var(--purple);color:var(--text)}.pri:hover,.yes:hover,#startb:not(.sec):hover,#foc .go:hover,.pri:active,.yes:active,#startb:not(.sec):active,#foc .go:active{background:var(--purple-hi)}
 .go{width:100%;min-height:56px;font-size:17px;font-weight:650}.sq{width:48px;padding:0;flex:none}
 .card{background:var(--surface);border:var(--hair);border-radius:var(--r);padding:16px}.row{display:flex;gap:12px}.row>*{flex:1}.row>button:not(.pri,.yes,.sq){border:var(--hair);background:var(--surface)}.row>button:not(.pri,.yes,.sq):active{border-color:var(--muted)}
 .stack{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -38,16 +38,16 @@ input,select{width:100%;height:52px;border:var(--hair);border-radius:var(--r);ba
 .bd{position:absolute;left:50%;top:50%;width:calc(100%/var(--w));aspect-ratio:1248/2400;transform:translate(-50%,calc(var(--y)*-100%))}.bd img{position:absolute;display:block}.bd>img:first-child{inset:0;width:100%;height:100%;filter:grayscale(1) brightness(.92)}.bd>img+img{filter:hue-rotate(262deg) saturate(.5) brightness(1.5)}.bd.full{width:auto;height:100%;top:0;transform:translateX(-50%)}
 /* ---- day ---- */
 .page{padding-top:calc(20px + var(--top))}#v-work{padding-top:calc(12px + var(--top))}
-#wk{display:flex;border-bottom:var(--hair);margin:0 -20px;padding:0 14px 12px;gap:2px}#wk button{position:relative;flex:1;min-height:44px;padding:0;font-size:14px;font-weight:550;color:var(--muted)}#wk .sel{background:var(--purple);color:var(--text);font-weight:650}#wk .dn:not(.sel){color:var(--text)}#wk .dn::after{content:"";position:absolute;left:50%;bottom:6px;width:12px;height:2px;margin-left:-6px;background:var(--gold)}
-#dn{margin:28px 0 0}#hero{position:relative;height:268px;margin:0 calc(50% - 50vw);overflow:hidden;border-bottom:var(--hair)}#hf0{position:absolute;inset:0 -6% 0 30%}
-#ht{position:absolute;z-index:1;left:max(20px,calc(50vw - 260px));top:10px;width:112px}#ht small{display:block;font-size:15px;line-height:1.45}#dw{color:var(--text)!important;font-weight:600}
+#wk{display:flex;align-items:center;border-bottom:var(--hair);margin:0 -20px;padding:0 14px 8px;gap:2px}#wk button{position:relative;flex:1;min-height:44px;padding:0;font-size:14px;font-weight:550;color:var(--muted)}#wk button{z-index:0}#wk .sel{color:var(--text);font-weight:650}#wk .sel::before{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:999px;background:var(--purple)}#wk .dn:not(.sel){color:var(--text)}#wk .dn:not(.sel)::after{content:"";position:absolute;left:50%;bottom:6px;width:12px;height:2px;margin-left:-6px;background:var(--gold)}
+#dn{margin:28px 0 0}#hero{position:relative;height:296px;margin:0 calc(50% - 50vw);overflow:hidden}#hf0{position:absolute;inset:40px -6% 0 30%;clip-path:inset(0 -100% 0 -100%)}#hero::after,#fbg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20%;pointer-events:none;background:linear-gradient(to top,#0B0A0F,#0B0A0FDB 22%,#0B0A0F8F 48%,#0B0A0F3D 74%,#0B0A0F00)}
+#ht{position:absolute;z-index:1;left:max(20px,calc(50vw - 260px));top:8px;right:20px;display:flex;gap:10px;white-space:nowrap}#dw:empty{display:none}#ht small{display:block;font-size:15px;line-height:1.45}#ht .fin{display:flex;align-items:center;gap:7px;width:max-content;white-space:nowrap}.fin::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:var(--gold)}.fin b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}#dw{color:var(--text)!important;font-weight:600}
 #why{padding:16px 0 0}.lift{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;padding:8px 0;text-align:left;border-radius:0;border-bottom:var(--hair);font-size:16px}.lift>span{flex:1}.lift b{font-weight:450;font-size:15px;color:var(--muted);white-space:nowrap;letter-spacing:0}.lift small{display:block;font-weight:450;letter-spacing:0}.lift .pic{display:none}.lift{--act:var(--muted)}
-.lift.ok>span{color:var(--muted)}.lift.ok .i{color:var(--gold)}#addb .i{display:none}#addb{color:var(--muted)}#again{display:block;margin:12px 0 0;padding:0;color:var(--muted);font-weight:500}
+.lift.ok>span{color:#D0CCD9}.lift.ok b .i{display:block;width:26px;height:26px;padding:5px;border-radius:50%;background:rgba(201,162,77,.14);color:var(--gold);stroke-width:3}#addb .i{display:none}#addb{color:var(--muted)}#again{display:block;margin:12px 0 0;padding:0;color:var(--muted);font-weight:500}
 #maxf{margin-top:20px}#maxf label{font-size:14px;color:var(--muted)}#maxf input{color:var(--text);margin-top:6px;font-size:17px}
 /* ---- bottom: start, then tabs ---- */
 #dock{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--surface);border-top:var(--hair);padding:0 max(20px,calc(50vw - 260px)) var(--bot);display:grid;grid-template-columns:repeat(3,1fr)}#dock nav{display:contents}
-#sb{grid-column:1/-1;grid-row:1;padding-top:12px}#startb{width:100%;min-height:56px;font-size:17px;font-weight:650}
-#n-work[hidden]{display:block!important;color:var(--text)}#n-work,#n-mus,#n-his{grid-row:2;min-height:56px;padding:0;border-radius:0;font-size:14px;font-weight:600;color:var(--muted);position:relative}#n-work{grid-column:1}#n-mus{grid-column:2}#n-his{grid-column:3}#dock [aria-current=page]{color:var(--text)}#dock [aria-current=page]::after{content:"";position:absolute;left:50%;bottom:8px;width:20px;height:2px;margin-left:-10px;background:var(--gold)}
+#sb{grid-column:1/-1;grid-row:1;padding-top:12px}#startb{width:100%;min-height:56px;font-size:17px;font-weight:650}#startb.sec{background:var(--surface);border:1px solid #2C273A;color:#D0CCD9;font-weight:600}#startb.sec:hover,#startb.sec:active{border-color:var(--muted);color:var(--text)}
+#n-work[hidden]{display:flex!important}#n-work,#n-mus,#n-his{grid-row:2;min-height:64px;padding:0;border-radius:0;font-size:12px;font-weight:600;color:var(--muted);flex-direction:column;align-items:center;justify-content:center;gap:4px;display:flex}#dock .i{width:24px;height:24px;stroke-width:1.5}#n-work{grid-column:1}#n-mus{grid-column:2}#n-his{grid-column:3}#dock [aria-current=page]{color:var(--text)}#dock [aria-current=page] .i{color:var(--gold)}
 /* ---- muscles ---- */
 #mhero{position:relative;height:576px;margin:0 calc(50% - 50vw);overflow:hidden;border-bottom:var(--hair)}#mf{position:absolute;inset:88px 0 0;height:560px}#mt{position:relative;z-index:1}#ms{margin-top:6px}#ms2{position:absolute;z-index:2;left:max(20px,calc(50vw - 260px));bottom:16px;width:80px;margin:0;display:grid}#ms2 button{border-radius:7px}
 .grp{margin-top:28px}.chips{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;margin-top:8px}.chips button{padding:0;border-radius:0;border-top:var(--hair);text-align:left;font-weight:500}
@@ -104,7 +104,7 @@ input,select{width:100%;height:52px;border:var(--hair);border-radius:var(--r);ba
 <div class="block"><h3>Weights</h3><div class="card g"><label class="set" for="o-auto">Adjust my weight<input type="checkbox" id="o-auto"></label></div></div>
 <div class="block"><h3>Your maxes</h3><div class="card g"><button class="set" id="omax">Bench and squat<span class="mut" id="omt"></span></button></div></div>
 <div class="block"><h3>Your log</h3><div class="card g"><button class="set" id="bs">Save backup<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button><button class="set" id="bl">Load backup<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div><p class="mut" style="margin-top:8px">Everything is kept on this phone.</p><p class="mut" style="margin-top:24px;font-size:13px">Body rendered from BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan, and Z-Anatomy, CC BY-SA 4.0. Pictures shared under CC BY-SA 4.0.</p><input type="file" id="bf" accept=".json,application/json" hidden></div></section>
-<div id="dock"><nav aria-label="Views"><button id="n-mus">Muscles</button><button id="n-his">History</button></nav><button class="plate" id="n-work">Workout</button><div id="sb"><button class="plate" id="startb">Start</button></div></div>
+<div id="dock"><nav aria-label="Views"><button id="n-mus"><svg class="i" aria-hidden="true"><use href="#i-mus"/></svg>Muscles</button><button id="n-his"><svg class="i" aria-hidden="true"><use href="#i-his"/></svg>History</button></nav><button class="plate" id="n-work"><svg class="i" aria-hidden="true"><use href="#i-work"/></svg>Workout</button><div id="sb"><button class="plate" id="startb">Start</button></div></div>
 <div id="foc" role="dialog" aria-label="Workout" hidden><div id="fbg"></div><i id="fill"></i><div class="wrap"><div id="ft"><button id="fx" aria-label="Close workout">Exit</button><div id="pg" aria-hidden="true"></div><button id="fp" aria-label="See the whole day">All lifts</button></div><div id="fbd"></div></div></div>
 <div id="sheet" role="dialog" aria-label="Options" hidden><div id="sh"></div></div>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">Undo</button></div>
@@ -264,11 +264,11 @@ function home(){paint();const wk=ago((new Date().getDay()+6)%7),dn=new Set(doneS
  $('wk').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-act="day" data-v="${n}" class="${n===day?'sel':''}${dn.has(n)?' dn':''}" aria-label="${N[n]}${dn.has(n)?', done this week':''}" aria-pressed="${n===day}">${NS[n]}</button>`).join('');
  $('dw').textContent=day===k?'Today':'';$('dn').textContent=N[day];
  const min=Math.round(cur.ex.reduce((a,e)=>a+e.sets.length*(45+rs(e.id)),0)/300)*5,c=cur.ex.length;
- $('dd').textContent=cur.done?'Done. '+kcal(cur)+' calories.':day===7?'Nothing to do. Eat and sleep.':[c?c+(c===1?' lift':' lifts'):'',RUN[day]?RUN[day]+' mi':'',min?min+' min':''].filter(Boolean).join(', ');
+ $('dd').className=cur.done?'fin':'';if(cur.done)$('dd').innerHTML=`Done <b>${kcal(cur)} kcal</b>`;else $('dd').textContent=day===7?'Nothing to do. Eat and sleep.':[c?c+(c===1?' lift':' lifts'):'',RUN[day]?RUN[day]+' mi':'',min?min+' min':''].filter(Boolean).join(', ');
  const f0=cur.ex[0]?mm(cur.ex[0].id,1)[0]:'quads',lit={};cur.ex.forEach(e=>{mm(e.id,2).forEach(m=>lit[m]??=.35);mm(e.id,1).forEach(m=>lit[m]=1)});if(RUN[day]&&!cur.ex.length)for(const m of['quads','hams','calves'])lit[m]=1;
  const hk=day+JSON.stringify(lit);if(hk!==home.k){home.k=hk;$('hf0').innerHTML=bodyPic(vw(f0),lit,{big:1,y:CY[f0],w:.7})}
  const wy=(day===k&&pick2()[1])||(!cur.done&&g.why)||'';$('why').textContent=wy;$('why').hidden=!wy;$('maxf').hidden=!!cfg().max;$('sb').hidden=view!=='work'||!cfg().max&&!sess().length;
- $('plan').innerHTML=plan();$('addb').hidden=day!==0;$('again').hidden=!nset(cur);$('startb').textContent=cur.done?'Reopen':day===7?'Train anyway':nset(cur)?'Keep going':!c&&RUN[day]?'Log the run':!c?'Pick a lift':'Start'}
+ $('plan').innerHTML=plan();$('addb').hidden=day!==0;$('again').hidden=!nset(cur);$('startb').classList.toggle('sec',!!cur.done);$('startb').textContent=cur.done?'Reopen':day===7?'Train anyway':nset(cur)?'Keep going':!c&&RUN[day]?'Log the run':!c?'Pick a lift':'Start'}
 // a number you drag up or down, or tap to type
 const sc=(k,v,u)=>`<label class="sc" data-sc="${k}"><input id="s-${k}" role="spinbutton" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="${u}" aria-valuenow="${esc(v)}" value="${esc(v)}" placeholder="0"><span>${u}${I('ud')}</span></label>`;
 const step=(k,v)=>`<div class="st"><button data-act="${k}" data-v="-1" aria-label="Less ${v}">${I('minus')}</button><button data-act="${k}" data-v="1" aria-label="More ${v}">${I('plus')}</button></div>`;
