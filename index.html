@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="v" content="1798592513">
+<meta name="v" content="1798666703">
 <title>Dag's iron log</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-plate-180.png"><link rel="icon" href="icon-plate-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron log"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0B0A0F">
@@ -167,7 +167,8 @@ skull:['Skull crushers','triceps','',3,8,12,45]};
 // 1 to 6 are the week's workouts, 7 is a rest day, 0 is an extra session
 const N=['Extra session','Chest day','Back day','Run and core','Leg day','Arm day','Long run','Rest day'],NS=['Extra','Chest','Back','Core','Legs','Arms','Run','Rest'];
 // each slot lists lifts that do the same job. the first slot is the main lift and stays; the rest rotate
-const SLOT=[[],[['bench'],['incdb','fly'],['dbsp','ohp'],['lat'],['dips','skull','rope']],[['tbar','dbrow'],['pull','pdown'],['srow','pdown'],['face','rdf'],['preach','ccurl','bcurl']],[['plank'],['legr','crunch']],[['squat'],['rdl'],['lpress','bss'],['lcurl','dblc'],['calf']],[['cgb'],['bcurl','ccurl'],['rope','skull'],['ham','preach'],['lat'],['rdf','face']],[],[]];
+// built to widen the top: incline first, side delts three days, lats two days, weighted abs two days
+const SLOT=[[],[['incdb'],['bench'],['dbsp','ohp'],['lat'],['dips','skull','rope'],['crunch']],[['tbar','dbrow'],['pull','pdown'],['srow','pdown'],['lat'],['face','rdf'],['preach','ccurl','bcurl']],[['crunch'],['legr'],['plank']],[['squat'],['rdl'],['lpress','bss'],['lcurl','dblc'],['calf']],[['cgb'],['pdown'],['bcurl','ccurl'],['rope','skull'],['ham','preach'],['lat'],['rdf','face']],[],[]];
 const FILL={chest:'fly',shoulders:'lat',rear:'face',back:'srow',lowback:'bext',biceps:'ham',triceps:'rope',forearms:'ham',abs:'crunch',glutes:'hip',quads:'lext',hams:'lcurl',calves:'calf'};
 // rough share of a bench (B) or squat (S) max for each lift. dumbbells are per hand
 const SHARE={bench:'B1',incdb:'B.36',dbsp:'B.27',lat:'B.085',tbar:'B.72',pdown:'B.72',srow:'B.72',preach:'B.36',squat:'S1',rdl:'S.7',bss:'S.15',lcurl:'S.28',calf:'S.5',cgb:'B.85',bcurl:'B.42',rope:'B.28',ham:'B.17',rdf:'B.08',c21:'B.22',fly:'B.15',ohp:'B.62',face:'B.28',dbrow:'B.37',dead:'S1',lpress:'S1.2',lext:'S.33',hip:'S.95',adduct:'S.33',crunch:'B.34',skull:'B.36',ccurl:'B.32',smith:'S.9',goblet:'S.21',dblc:'S.1',abdu:'S.3',kbs:'S.2',sled:'S.5'};
@@ -244,8 +245,8 @@ function barPic(id,w){const p=id==='tbar'?split(+w||0,PL):STR.includes(id)&&w>=4
 const hug=(w,n,u,each)=>`<span class="hug">${w?`<b>${w}</b><span>${each?'lb each':'lb'}</span>`:''}<b>${n}</b><span>${u}</span></span>`;
 const h2=n=>`<h2${n.length>17?' class="lg"':''}>${esc(n)}</h2>`;
 // warm-ups: a full ramp before the first heavy lift, one lighter set before a later one, none if those muscles are already warm
-const HEAVY=[...STR.filter(x=>x!=='bcurl'),'smith','tbar','lpress'];
-function warm(e){if(!HEAVY.includes(e.id)||e.wd===99||e.sets.some(x=>x.d))return[];const W=+wOf(e,0)||0;if(W<95)return[];const did=cur.ex.filter(x=>x!==e&&x.sets.some(q=>q.d)),a=mm(e.id,1);if(did.some(x=>mm(x.id,1).some(m=>a.includes(m))))return[];
+const HEAVY=[...STR.filter(x=>x!=='bcurl'),'smith','tbar','lpress','incdb'];
+function warm(e){if(!HEAVY.includes(e.id)||e.wd===99||e.sets.some(x=>x.d))return[];const W=+wOf(e,0)||0;if(W<(EACH.includes(e.id)?40:95))return[];const did=cur.ex.filter(x=>x!==e&&x.sets.some(q=>q.d)),a=mm(e.id,1);const same=did.filter(x=>mm(x.id,1).some(m=>a.includes(m)));if(same.length&&!(STR.includes(e.id)&&W>=135&&same.every(x=>EACH.includes(x.id))))return[];
  const bar=STR.includes(e.id)||e.id==='smith',heavyDone=did.some(x=>HEAVY.includes(x.id)),snap=x=>[95,135,185,225,275,315,365].find(p=>Math.abs(p-x)<=x*.1)??Math.round(x/5)*5;
  const ramp=heavyDone?[[.6,6]]:bar?[[0,10],[.55,5],[.75,3],...(W>=205?[[.88,1]]:[])]:[[.5,8],[.75,4]],out=[];for(const[k,n]of ramp){const w=k?snap(W*k):45;if(w<W*.94&&w-(out.at(-1)?.w||0)>=W*.12)out.push({w,r:n})}return out}
 const warmNext=e=>{const w=warm(e),i=e.wd||0;return i<w.length?{...w[i],i,n:w.length}:null};
